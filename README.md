@@ -1,72 +1,130 @@
 <div align="center">
 
-<img src="./assets/images/app-icon.svg" width="96" height="96" alt="" />
+<img src="apps/web/public/images/logo-mark.png" width="88" alt="Termine logo">
 
-# Rallly
+# Termine
 
-**Schedule group meetings, without the back-and-forth**
-
-[**Website**](https://rallly.co) · [**Documentation**](https://support.rallly.co) · [**Discord**](https://discord.gg/uzg4ZcHbuM)
-
-[![Actions Status](https://github.com/lukevella/rallly/actions/workflows/ci.yml/badge.svg)](https://github.com/lukevella/rallly/actions)
-[![Crowdin](https://badges.crowdin.net/rallly/localized.svg)](https://crowdin.com/project/rallly)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-orange.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Discord](https://img.shields.io/badge/-Join%20Chat-7289DA?logo=discord&logoColor=white)](https://discord.gg/uzg4ZcHbuM)
-[![Donate](https://img.shields.io/badge/-Donate%20with%20Paypal-blue?logo=paypal)](https://www.paypal.com/donate/?hosted_button_id=7QXP2CUBLY88E)
+**Find a date together, with a look at your own calendar.**
 
 </div>
 
-<img src="./assets/images/screenshot.png" alt="A Rallly poll showing participants' availability across four time slots" />
+Termine (German for "dates" or "appointments") is a fork of [Rallly](https://github.com/lukevella/rallly), the open-source scheduling tool by Luke Vella. You suggest a few dates, share a link, and everyone votes. This fork connects the poll to your personal calendar and lets you change the whole design. The ready-made image is based on Rallly 4.16.1.
 
-Rallly is an open-source scheduling tool that helps you find the best date and time to meet. Create a poll with a few options, share the link, and let your participants vote on when they're available. No more back-and-forth emails.
+![A poll in which the answers were filled in from the participant's calendar](assets/images/fork/poll-with-calendar.webp)
 
-## ✨ Features
+## What does this fork add?
 
-- 📅 **Date & time polls** — Propose multiple options and find what works for everyone
-- 🗳️ **No account needed to vote** — Participants just open the link and respond
-- 📊 **Availability grid** — See everyone's responses at a glance
-- 💬 **Comments** — Discuss the details right on the poll
-- 🔔 **Notifications** — Get notified when participants respond
-- ✅ **Finalize a date** — Pick the winning option and notify everyone
-- 🌍 **10+ languages** — Community-translated via [Crowdin](https://crowdin.com/project/rallly)
-- 🔒 **Open source & self-hostable** — Own your data
+| | Rallly | This fork |
+|---|---|---|
+| **Calendars** | Google only, switched off by default | Google and any CalDAV calendar |
+| **Your calendar in the poll** | – | Shows for each date whether you are free or busy |
+| **Filling in answers** | By hand | Suggested from your calendar; you can change every answer |
+| **Dates you said yes to** | – | Held as tentative entries in your calendar |
+| **After a date is picked** | Invitation by e-mail | Also keeps one confirmed calendar entry and removes the others |
+| **Design settings** | Branding needs a license key | Colours, fonts, logos, corners and CSS, no license key needed |
+| **Default look** | Rallly purple | Green theme with the PT Sans font |
 
-## ☁️ Cloud version
+Everything else works as in Rallly: polls for dates or times, voting without an account, comments, notifications and many languages.
 
-The quickest way to get started is the hosted version. Create your first poll in seconds, no installation required.
+## Calendar connection
 
-**[Try Rallly free →](https://rallly.co)**
+Connect a calendar under **Settings → Calendars**:
 
-## 🐳 Self-hosting
+- **CalDAV:** Nextcloud, iCloud, mailbox.org, Posteo, Fastmail, GMX, WEB.DE and other CalDAV servers
+- **Google Calendar**, if the server has Google credentials
 
-Prefer to run your own instance? Rallly ships as a Docker image and can be self-hosted in minutes.
+![Calendar settings with tentative entries and pre-filled answers](assets/images/fork/calendar-settings.webp)
 
-See the [self-hosting docs](https://support.rallly.co/self-hosting) for installation and [configuration options](https://support.rallly.co/self-hosting/configuration-options).
+How it works in a poll:
 
-## 🛠️ Built with
+1. You open the poll while logged in. Each date shows whether you are free.
+2. Your answers are filled in as a suggestion. Check them and save.
+3. Every date you accepted appears in your calendar as tentative.
+4. When the organizer picks a date, that entry becomes confirmed and the others disappear. Later changes and cancellations are carried over too.
 
-[Next.js](https://github.com/vercel/next.js/) · [Prisma](https://github.com/prisma/prisma) · [tRPC](https://github.com/trpc/trpc) · [TailwindCSS](https://github.com/tailwindlabs/tailwindcss)
+**What is stored?** Your events are read when you open a poll and are not saved. The server keeps only references to the entries it created, and your calendar password in encrypted form. Use an app password if your provider offers one.
 
-## 🤝 Contributing
+## Design settings
 
-Contributions are welcome! Have a look at the [contributing guide](CONTRIBUTING.md) to get started with local development and find out how you can help.
+Admins find them under **Control Panel → Design**, with a live preview for light and dark mode. Start from a template (three green ones and the classic Rallly look) and adjust it.
 
-- 🌐 **Translators** — Help [translate Rallly](https://support.rallly.co/contribute/translations) into your language
-- 🔐 **Security** — Found a vulnerability? See our [security policy](SECURITY.md)
-- 🤝 **Community** — Please read our [Code of Conduct](CODE_OF_CONDUCT.md)
+![Design settings with live preview and templates](assets/images/fork/design-settings.webp)
 
-## 📜 License
+## Install
 
-Rallly is open-source under the GNU Affero General Public License Version 3 (AGPLv3) or any later version. See [LICENSE](LICENSE) for more detail.
+You need Docker and an SMTP mail server, because login codes are sent by e-mail. Save this as `docker-compose.yml`:
 
-## 💚 Sponsors
+```yaml
+services:
+  db:
+    image: postgres:18-alpine
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: rallly
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-Thank you to our sponsors for making this project possible.
+  app:
+    image: ghcr.io/emlebentommy/rallly-termin-kalender:4.16.1-1
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://postgres:change-me@db:5432/rallly
+      SECRET_PASSWORD: replace-with-a-random-string-of-32-characters
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      INITIAL_ADMIN_EMAIL: you@example.org
+      SUPPORT_EMAIL: you@example.org
+      SMTP_HOST: smtp.example.org
+      SMTP_PORT: "587"
+      SMTP_USER: you@example.org
+      SMTP_PWD: your-mail-password
+      CALENDARS_ENABLED: "true"
 
-[Become a sponsor &rarr;](https://github.com/sponsors/lukevella)
+volumes:
+  db-data:
+```
 
-<br />
+Replace the placeholders, run `docker compose up -d` and open <http://localhost:3000>. `openssl rand -hex 32` creates a suitable secret. Keep it: without it, stored calendar passwords can no longer be read.
 
-<a href="https://vercel.com/open-source-program">
-  <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="40" />
-</a>
+### Settings added by this fork
+
+| Variable | Purpose |
+|---|---|
+| `CALENDARS_ENABLED=true` | Turns the calendar features on |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google login and Google Calendar (optional) |
+| `CALDAV_ALLOW_PRIVATE_URLS=true` | Allows CalDAV servers in a private network. Leave it off unless you need it. |
+
+For Google, enable the Google Calendar API, create an OAuth client for a web application and add these redirect addresses:
+
+- `https://<your-domain>/api/auth/callback/google`
+- `https://<your-domain>/api/integrations/callback/google-calendar`
+
+All other settings are described in the [Rallly documentation](https://support.rallly.co/self-hosting/configuration-options).
+
+## Develop
+
+Development works as in Rallly, see [CONTRIBUTING.md](CONTRIBUTING.md). [TERMINE.md](TERMINE.md) (in German) covers local calendar tests, building the image and taking over new Rallly versions.
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE), like Rallly. If you run a modified version as a service, you must offer its source code to its users.
+
+The PT Sans font is included under the [SIL Open Font License](apps/web/src/fonts/pt-sans/OFL.txt).
+
+## Credits
+
+- **Original project:** [Rallly](https://github.com/lukevella/rallly) by [Luke Vella](https://github.com/lukevella) and its contributors. If you like it, you can [support the project](https://github.com/sponsors/lukevella).
+- **This fork:** [Emlebentommy](https://github.com/Emlebentommy), developed with Claude
+- **Built with:** [Next.js](https://nextjs.org), [Prisma](https://www.prisma.io), [tRPC](https://trpc.io) and [Tailwind CSS](https://tailwindcss.com)
+
+This fork is independent and not supported by the Rallly team. Please don't report its problems there.
