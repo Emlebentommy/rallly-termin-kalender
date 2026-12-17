@@ -77,7 +77,9 @@ jobs:
 
   docker-smoke-test:
     name: Docker smoke test
-    runs-on: ubuntu-latest
+    # Installs Chromium on the runner itself; the pinned Playwright does not
+    # support the Ubuntu 26.04 image ubuntu-latest now points to
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
