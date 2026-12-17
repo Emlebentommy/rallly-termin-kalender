@@ -1,7 +1,7 @@
 # Termine – Rallly im grünen Design mit Kalenderanbindung
 
 Dieser Fork von [Rallly](https://github.com/lukevella/rallly) (Basis: v4.16.1)
-läuft unter https://termine.guertler.cloud. Er ergänzt Rallly um ein eigenes
+ergänzt Rallly um ein eigenes
 Design ohne Lizenzschlüssel und um die Anbindung persönlicher Kalender.
 
 Rallly steht unter der **AGPL-3.0**. Wer den Fork als Dienst betreibt, muss
@@ -73,8 +73,8 @@ Einträge (`calendar_holds`).
    veröffentlichen (oder Testnutzer eintragen).
 3. Unter „Anmeldedaten“ eine **OAuth-Client-ID** vom Typ „Webanwendung“
    anlegen mit diesen autorisierten Weiterleitungs-URIs:
-   - `https://termine.guertler.cloud/api/auth/callback/google` (Anmeldung)
-   - `https://termine.guertler.cloud/api/integrations/callback/google-calendar`
+   - `https://termine.example.org/api/auth/callback/google` (Anmeldung)
+   - `https://termine.example.org/api/integrations/callback/google-calendar`
      (Kalender)
 4. Client-ID und -Secret als `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET`
    setzen und neu deployen.
